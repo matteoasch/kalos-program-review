@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalos Program Builder</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#F4F4F0;color:#1A1A1A;display:flex;height:100vh;overflow:hidden;font-size:14px;}
+#sidebar{width:210px;min-width:210px;background:#111;display:flex;flex-direction:column;overflow-y:auto;}
+.sb-logo{font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#555;padding:24px 18px 20px;border-bottom:1px solid #222;}
+.sb-sec{padding:14px 18px 6px;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#444;}
+.pb{display:block;width:100%;text-align:left;background:none;border:none;border-left:3px solid transparent;padding:10px 18px;cursor:pointer;transition:background .15s;}
+.pb:hover{background:#1A1A1A;}
+.pb.active{background:#1E1E1E;}
+.pb-row{display:flex;align-items:center;gap:10px;}
+.pb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.pb-name{font-size:13px;font-weight:700;color:#DDD;}
+.pb-goal{font-size:10px;color:#555;margin-top:2px;line-height:1.3;padding-left:18px;}
+.pb.active .pb-name{color:#FFF;}
+.pb.active .pb-goal{color:#888;}
+.sb-warn{margin:12px;background:#1C1600;border:1px solid #3A2D00;border-radius:6px;padding:10px 12px;margin-top:auto;}
+.sb-warn-label{font-size:10px;font-weight:700;color:#8B6914;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.sb-warn-text{font-size:11px;color:#6B5010;line-height:1.5;}
+#main{flex:1;overflow-y:auto;padding:28px 32px 60px;}
+.prog-title{font-size:26px;font-weight:900;letter-spacing:-.5px;line-height:1;}
+.prog-sub{font-size:13px;color:#888;margin-top:4px;font-weight:500;}
+.prog-desc{font-size:13px;color:#555;line-height:1.7;max-width:680px;margin:12px 0 18px;padding:0 0 0 12px;outline:none;border-radius:4px;}
+.prog-desc:focus{background:#FFFBEA;}
+.equip-card{background:#fff;border:1px solid #E8E8E8;border-radius:10px;padding:12px 16px;margin-bottom:20px;display:flex;gap:24px;flex-wrap:wrap;}
+.equip-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#AAA;margin-bottom:6px;}
+.equip-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.chip{font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;border:1px solid #E0E0E0;background:#F8F8F8;color:#444;}
+.chip.ex{background:#FFF5F5;border-color:#FFD0D0;color:#C33;}
+.export-bar{background:#fff;border:1px solid #E8E8E8;border-radius:10px;padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.export-bar-left{font-size:12px;color:#666;line-height:1.5;}
+.export-bar-left strong{color:#1A1A1A;display:block;margin-bottom:2px;}
+.export-btn{font-size:12px;font-weight:700;padding:8px 16px;border-radius:7px;border:none;cursor:pointer;white-space:nowrap;}
+.export-btn:hover{opacity:.85;}
+.phases{display:flex;flex-direction:column;gap:14px;}
+.phase-card{background:#fff;border:1px solid #E8E8E8;border-radius:12px;overflow:hidden;}
+.phase-hd{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;cursor:pointer;user-select:none;gap:10px;}
+.phase-hd:hover{background:#FAFAFA;}
+.phase-hd-left{display:flex;align-items:center;gap:10px;}
+.phase-badge{font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;}
+.phase-name{font-size:14px;font-weight:700;color:#1A1A1A;}
+.phase-weeks{font-size:11px;color:#AAA;margin-top:1px;}
+.phase-tags{display:flex;gap:5px;flex-wrap:wrap;}
+.phase-tag{font-size:11px;background:#F4F4F0;border:1px solid #E8E8E8;border-radius:4px;padding:3px 8px;color:#666;}
+.phase-arrow{font-size:16px;color:#CCC;transition:transform .2s;flex-shrink:0;}
+.phase-arrow.open{transform:rotate(180deg);}
+.phase-desc-bar{padding:9px 16px;background:#FAFAFA;border-top:1px solid #F0F0F0;border-bottom:1px solid #F0F0F0;font-size:12px;color:#666;line-height:1.65;outline:none;border-radius:0;}
+.phase-desc-bar:focus{background:#FFFBEA;}
+/* WORKOUT TABS */
+.wkt-tabs{display:flex;gap:0;border-bottom:1px solid #EBEBEB;background:#fff;overflow-x:auto;}
+.wkt-tab{font-size:11px;font-weight:600;padding:8px 14px;border:none;background:none;cursor:pointer;color:#AAA;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s;}
+.wkt-tab:hover{color:#555;}
+.wkt-tab.active{color:#1A1A1A;border-bottom-color:currentColor;}
+.wkt-body{display:none;}
+.wkt-body.active{display:block;}
+/* SECTIONS */
+.sec-block{border-top:1px solid #F0F0F0;}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;padding:9px 16px 5px;}
+.sec-name{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#BBB;}
+.add-btn{font-size:11px;font-weight:600;color:#CCC;background:none;border:none;cursor:pointer;padding:2px 7px;border-radius:4px;}
+.add-btn:hover{background:#F0F0F0;color:#555;}
+.ex-list{padding:0 16px 9px;}
+.ex-row{display:flex;align-items:center;gap:7px;padding:3px 5px;border-radius:5px;}
+.ex-row:hover{background:#F7F7F7;}
+.ex-row:hover .ex-del{opacity:1;}
+.ex-dot{width:5px;height:5px;border-radius:50%;background:#DDD;flex-shrink:0;}
+.ex-name-i{flex:1;font-size:13px;color:#333;border:none;background:transparent;font-family:inherit;outline:none;padding:0;min-width:0;}
+.ex-name-i:focus{background:#FFFBEA;padding:1px 5px;border-radius:3px;}
+.ex-name-i::placeholder{color:#CCC;font-style:italic;}
+.ex-det-i{font-size:11px;color:#AAA;border:none;background:transparent;font-family:inherit;outline:none;width:150px;text-align:right;padding:0;flex-shrink:0;}
+.ex-det-i:focus{background:#FFFBEA;padding:1px 5px;border-radius:3px;color:#555;text-align:left;}
+.ex-del{opacity:0;background:none;border:none;cursor:pointer;color:#CCC;font-size:15px;line-height:1;padding:0 2px;flex-shrink:0;}
+.ex-del:hover{color:#E44;}
+.hint{font-size:11px;color:#CCC;text-align:center;padding:16px 0 0;}
+.hint code{background:#F0F0F0;padding:1px 5px;border-radius:3px;font-size:10px;}
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <div class="sb-logo">Kalos</div>
+  <div class="sb-sec">Programs</div>
+  <div id="prog-list"></div>
+  <div class="sb-warn">
+    <div class="sb-warn-label">&#9888; Pending</div>
+    <div class="sb-warn-text">Program 5 not yet defined. Share goal + audience to complete the suite.</div>
+  </div>
+</div>
+<div id="main"><div id="content"></div></div>
+<script>
+// ─── HELPERS ───────────────────────────────
+function e(n,d){return {name:n,detail:d};}
+function s(n,exs){return {name:n,exercises:exs};}
+function wkt(key,secs){return {key:key,sections:secs};}
+
+var WT=[
+  {key:"A",     tab:"FB A",     label:"Full Body A"},
+  {key:"B",     tab:"FB B",     label:"Full Body B"},
+  {key:"C",     tab:"FB C",     label:"Full Body C"},
+  {key:"UpperA",tab:"Upper A",  label:"Upper A"},
+  {key:"UpperB",tab:"Upper B",  label:"Upper B"},
+  {key:"LowerA",tab:"Lower A",  label:"Lower A"},
+  {key:"LowerB",tab:"Lower B",  label:"Lower B"}
+];
+
+// ─── DATA ──────────────────────────────────
+var programs = [
+
+// ════════════════════════════════════════════
+// FORTIFY
+// ════════════════════════════════════════════
+{id:"fortify",name:"FORTIFY",goal:"Improve Low Bone Density",color:"#7C3AED",
+ desc:"Built for clients with low bone density — beginners to early osteopenia. Every session pairs compound lifting with plyometric stimulus to maximize bone strain rate. Cable and Smith machines are allowed in standing or hinging positions only. Seated machines are excluded as they remove the axial load that bones need most. Rep schemes drop across phases to ensure load keeps climbing.",
+ equipIn:["Barbell","Dumbbells","Cable Machine","Smith Machine","Kettlebells","Jump Rope","Battle Rope"],
+ equipOut:["Leg Press Machine","Seated Chest Press Machine","Lat Pulldown Machine"],
+ phases:[
+  {name:"Foundation",weeks:"Weeks 1-4",setsReps:"3 x 10-12",tempo:"3-0-1",rest:"1:30 compounds / 0:45 accessories",
+   desc:"Establish movement patterns under axial load. Tempo 3-0-1 on all compound lifts — the slow eccentric increases mechanical strain on bone without requiring heavier weight. Plyometrics follow the main set so the nervous system is warm and primed.",
+   workouts:[
+    wkt("A",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Ankle Circles","2 x 10 each side"),e("Deep Squat Reach","2 x 10 each side")]),
+     s("Main Set",[e("Barbell Squat","3 x 12 @ 3-0-1"),e("Barbell Bench Press","3 x 12 @ 3-0-1"),e("Pull Up","3 x 10"),e("Barbell Romanian Deadlift","3 x 12"),e("Dumbbell Bulgarian Split Squat","3 x 10 each side")]),
+     s("Plyometrics",[e("Ankle Hops","2 x 15"),e("Broad Jump","2 x 6")]),
+     s("Finisher",[e("Dumbbell Farmer Carry March","3 x 30m")])
+    ]),
+    wkt("B",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Inchworm","2 x 10"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Deadlift","3 x 10 @ 3-0-1"),e("Barbell Overhead Press","3 x 12 @ 3-0-1"),e("Smith Machine Bent Over Row","3 x 12"),e("Barbell Hip Thrust","3 x 12"),e("Dumbbell Single Leg Romanian Deadlift","3 x 10 each side")]),
+     s("Plyometrics",[e("Broad Jump","2 x 6"),e("Alternating Lateral Bounds","2 x 8")]),
+     s("Finisher",[e("Dumbbell Overhead Carry","3 x 25m")])
+    ]),
+    wkt("C",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Standing Hip Circle","2 x 10 each direction"),e("Inchworm","2 x 10")]),
+     s("Main Set",[e("Barbell Squat","3 x 10 @ 3-0-1"),e("Barbell Bench Press","3 x 12 @ 3-0-1"),e("Barbell Bent Over Row","3 x 12 @ 3-0-1"),e("Barbell Good Morning","3 x 12"),e("Dumbbell Lateral Lunge","3 x 10 each side")]),
+     s("Plyometrics",[e("Alternating Lateral Bounds","2 x 8"),e("Broad Jump","2 x 5")]),
+     s("Finisher",[e("Dumbbell Single Arm Overhead Carry","3 x 20m each side")])
+    ]),
+    wkt("UpperA",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Band External Rotation","2 x 15"),e("Shoulder CARs","2 x 10 each side")]),
+     s("Main Set",[e("Barbell Bench Press","3 x 12 @ 3-0-1"),e("Pull Up","3 x 10"),e("Barbell Overhead Press","3 x 10 @ 3-0-1")]),
+     s("Accessory",[e("Cable Bent Over Rear Delt Fly","3 x 15"),e("Dumbbell Lateral Raise","3 x 15"),e("Cable Face Pull","3 x 15")]),
+     s("Finisher",[e("Jump Rope","3 x 45 sec")])
+    ]),
+    wkt("UpperB",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Active Thoracic Extension","2 x 10"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Barbell Overhead Press","3 x 12 @ 3-0-1"),e("Barbell Bent Over Row","3 x 12 @ 3-0-1"),e("Dumbbell Incline Press","3 x 12")]),
+     s("Accessory",[e("Cable Face Pull","3 x 15"),e("Dumbbell Single Arm Row","3 x 12 each side"),e("Cable Bar Shrugs","3 x 15")]),
+     s("Finisher",[e("Battle Rope","3 x 30 sec (alt: Ski Erg 3 x 45 sec)")])
+    ]),
+    wkt("LowerA",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Ankle Circles","2 x 10 each side"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Squat","3 x 12 @ 3-0-1"),e("Barbell Hip Thrust","3 x 12"),e("Dumbbell Bulgarian Split Squat","3 x 10 each side"),e("Barbell Deficit Calf Raise","3 x 15")]),
+     s("Plyometrics",[e("Ankle Hops","3 x 15"),e("Broad Jump","2 x 5")]),
+     s("Finisher",[e("Dumbbell Farmer Carry March","3 x 30m")])
+    ]),
+    wkt("LowerB",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Inchworm","2 x 10"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Deadlift","3 x 10 @ 3-0-1"),e("Barbell Romanian Deadlift","3 x 12"),e("Alternating Barbell Reverse Lunge","3 x 10 each side"),e("Barbell Deficit Calf Raise","3 x 15")]),
+     s("Plyometrics",[e("Broad Jump","2 x 6"),e("Alternating Lateral Bounds","2 x 8")]),
+     s("Finisher",[e("Barbell Suitcase Carry","3 x 25m each side")])
+    ])
+   ]
+  },
+  {name:"Accumulation",weeks:"Weeks 5-8",setsReps:"4 x 8-10",tempo:"3-0-1",rest:"2:00 compounds / 1:00 accessories",
+   desc:"Volume increases by roughly 25%. Tempo stays on all main lifts. Plyometrics progress to medium-impact — include lateral bounding and 180-degree jumps. Accessory exercises begin pairing as supersets. New exercise variations introduced to break monotony while anchors stay consistent.",
+   workouts:[
+    wkt("A",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Inchworm","2 x 10"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Squat","4 x 10 @ 3-0-1"),e("Barbell Bench Press","4 x 10 @ 3-0-1"),e("Weighted Pull Up","4 x 8"),e("Barbell Romanian Deadlift","4 x 10"),e("Dumbbell Step Up","4 x 8 each side")]),
+     s("Plyometrics",[e("Box Jump","3 x 5"),e("Broad Jump","3 x 6")]),
+     s("Finisher",[e("Barbell Suitcase Carry","3 x 25m each side")])
+    ]),
+    wkt("B",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Worlds Greatest Stretch","2 x 10 each side"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Deadlift","4 x 8 @ 3-0-1"),e("Barbell Overhead Press","4 x 10 @ 3-0-1"),e("Smith Machine Bent Over Row","4 x 10"),e("Barbell Hip Thrust","4 x 10"),e("Dumbbell Walking Lunge","4 x 10 each side")]),
+     s("Plyometrics",[e("Alternating Lateral Bounds","3 x 8"),e("180 Box Jumps","3 x 4")]),
+     s("Finisher",[e("Dual Kettlebell Overhead Carry","3 x 20m")])
+    ]),
+    wkt("C",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Standing Hip Circle","2 x 10 each direction"),e("Active Thoracic Extension","2 x 10")]),
+     s("Main Set",[e("Barbell Squat","4 x 8 @ 3-0-1"),e("Barbell Bench Press","4 x 10 @ 3-0-1"),e("Barbell Bent Over Row","4 x 10 @ 3-0-1"),e("Cable Pullthrough","4 x 12"),e("Dumbbell Reverse Lunge","4 x 8 each side")]),
+     s("Plyometrics",[e("180 Box Jumps","3 x 4"),e("Broad Jump","3 x 6")]),
+     s("Finisher",[e("Dumbbell Single Arm Overhead Carry","3 x 20m each side")])
+    ]),
+    wkt("UpperA",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Band External Rotation","2 x 15"),e("Shoulder CARs","2 x 10 each side")]),
+     s("Main Set",[e("Barbell Bench Press","4 x 10 @ 3-0-1"),e("Weighted Pull Up","4 x 8"),e("Barbell Overhead Press","4 x 10 @ 3-0-1")]),
+     s("Accessory",[e("Cable Bent Over Rear Delt Fly","3 x 15 (superset)"),e("Dumbbell Lateral Raise","3 x 15 (superset)"),e("Dumbbell Isometric Lateral Raise","3 x 15")]),
+     s("Finisher",[e("Jump Rope","3 x 1 min")])
+    ]),
+    wkt("UpperB",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Active Thoracic Extension","2 x 10"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Barbell Overhead Press","4 x 10 @ 3-0-1"),e("Smith Machine Bent Over Row","4 x 10 @ 3-0-1"),e("Dumbbell Incline Press","4 x 10")]),
+     s("Accessory",[e("Cable Face Pull","3 x 15 (superset)"),e("Cable Bar Shrugs","3 x 15 (superset)"),e("Dumbbell Isometric Lateral Raise","3 x 15")]),
+     s("Finisher",[e("Battle Rope","3 x 40 sec (alt: Ski Erg 3 x 45 sec)")])
+    ]),
+    wkt("LowerA",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Ankle Circles","2 x 10 each side"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Squat","4 x 10 @ 3-0-1"),e("Barbell Hip Thrust","4 x 10"),e("Dumbbell Bulgarian Split Squat","4 x 8 each side"),e("Barbell Deficit Calf Raise","3 x 15")]),
+     s("Plyometrics",[e("Box Jump","3 x 5"),e("Alternating Lateral Bounds","3 x 8")]),
+     s("Finisher",[e("Barbell Suitcase Carry","3 x 25m each side")])
+    ]),
+    wkt("LowerB",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Inchworm","2 x 10"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Deadlift","4 x 8 @ 3-0-1"),e("Barbell Romanian Deadlift","4 x 10"),e("Dumbbell Step Up","4 x 8 each side"),e("Barbell Deficit Calf Raise","3 x 15")]),
+     s("Plyometrics",[e("Broad Jump","3 x 6"),e("180 Box Jumps","3 x 4")]),
+     s("Finisher",[e("Barbell Suitcase Carry","3 x 25m each side")])
+    ])
+   ]
+  },
+  {name:"Strength Peak",weeks:"Weeks 9-12",setsReps:"5 x 4-6",tempo:"2-1-1",rest:"2:30-3:00 compounds / 1:15 accessories",
+   desc:"Maximum mechanical load on bone. Rep ranges drop to 4-6 on all compounds. High-intensity plyometrics deliver peak ground reaction force. Carries progress to dual overhead for maximum spinal loading. Final week reduces accessory volume by 30% for recovery.",
+   workouts:[
+    wkt("A",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Ankle Circles","2 x 10 each side"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Squat","5 x 5 @ 2-1-1"),e("Barbell Bench Press","5 x 5 @ 2-1-1"),e("Weighted Pull Up","4 x 5"),e("Barbell Romanian Deadlift","4 x 6"),e("Dumbbell Bulgarian Split Squat","4 x 6 each side")]),
+     s("Plyometrics",[e("Depth Jump","4 x 4"),e("Box Jump","3 x 5")]),
+     s("Finisher",[e("Dual Kettlebell Overhead Carry","3 x 20m")])
+    ]),
+    wkt("B",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Inchworm","2 x 8"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Deadlift","5 x 4 @ 2-1-1"),e("Barbell Overhead Press","5 x 5 @ 2-1-1"),e("Smith Machine Bent Over Row","4 x 6"),e("Barbell Hip Thrust","4 x 6"),e("Alternating Barbell Reverse Lunge","4 x 5 each side")]),
+     s("Plyometrics",[e("Approach Box Jump","4 x 3"),e("Alternating Lateral Bounds","4 x 6")]),
+     s("Finisher",[e("Dual Kettlebell Overhead Carry","3 x 20m")])
+    ]),
+    wkt("C",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Standing Hip Circle","2 x 10 each direction"),e("Inchworm","2 x 8")]),
+     s("Main Set",[e("Barbell Squat","5 x 5 @ 2-1-1"),e("Barbell Bench Press","5 x 5 @ 2-1-1"),e("Barbell Bent Over Row","5 x 5 @ 2-1-1"),e("Barbell Good Morning","4 x 6"),e("Dumbbell Lateral Lunge","4 x 6 each side")]),
+     s("Plyometrics",[e("Approach Box Jump","4 x 3"),e("Broad Jump","4 x 5")]),
+     s("Finisher",[e("Barbell Suitcase Carry","3 x 25m each side")])
+    ]),
+    wkt("UpperA",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Band External Rotation","2 x 15"),e("Shoulder CARs","2 x 10 each side")]),
+     s("Main Set",[e("Barbell Bench Press","5 x 5 @ 2-1-1"),e("Weighted Pull Up","5 x 4"),e("Barbell Overhead Press","5 x 5 @ 2-1-1")]),
+     s("Accessory",[e("Cable Bent Over Rear Delt Fly","3 x 12"),e("Dumbbell Lateral Raise","3 x 12"),e("Cable Face Pull","3 x 12")]),
+     s("Finisher",[e("Jump Rope","3 x 90 sec")])
+    ]),
+    wkt("UpperB",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Active Thoracic Extension","2 x 10"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Barbell Overhead Press","5 x 5 @ 2-1-1"),e("Smith Machine Bent Over Row","5 x 5 @ 2-1-1"),e("Dumbbell Incline Press","4 x 6")]),
+     s("Accessory",[e("Cable Face Pull","3 x 12"),e("Cable Bar Shrugs","3 x 12")]),
+     s("Finisher",[e("Battle Rope","3 x 45 sec (alt: Ski Erg 3 x 60 sec)")])
+    ]),
+    wkt("LowerA",[
+     s("Warm-Up",[e("Elliptical Trainer","5 min"),e("Ankle Circles","2 x 10 each side"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Squat","5 x 5 @ 2-1-1"),e("Barbell Hip Thrust","4 x 6"),e("Dumbbell Bulgarian Split Squat","4 x 6 each side"),e("Barbell Deficit Calf Raise","3 x 12")]),
+     s("Plyometrics",[e("Depth Jump","4 x 4"),e("Single Leg Depth Jump","3 x 3 each side")]),
+     s("Finisher",[e("Dual Kettlebell Overhead Carry","3 x 20m")])
+    ]),
+    wkt("LowerB",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Inchworm","2 x 8"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Deadlift","5 x 4 @ 2-1-1"),e("Barbell Romanian Deadlift","4 x 6"),e("Barbell Good Morning","4 x 6"),e("Alternating Barbell Reverse Lunge","4 x 6 each side"),e("Barbell Deficit Calf Raise","3 x 12")]),
+     s("Plyometrics",[e("Approach Box Jump","4 x 3"),e("Single Leg Depth Jump","3 x 3 each side")]),
+     s("Finisher",[e("Barbell Suitcase Carry","3 x 25m each side")])
+    ])
+   ]
+  }
+ ]
+},
+
+// ════════════════════════════════════════════
+// PACE
+// ════════════════════════════════════════════
+{id:"pace",name:"PACE",goal:"Body Recomp for Runners",color:"#0D9488",
+ desc:"For runners who want to build muscle without compromising training. Capped at 3 lifting days to prevent overtraining. On the 3-day version the split is Full Body / Upper / Lower so legs get proper recovery between sessions. Movement prep focuses on hips and foot/ankle stability with bodyweight-only exercises. Upper days always include rotation work because arm swing and thoracic rotation directly improve running economy.",
+ equipIn:["Barbell","Dumbbells","Cable Machine","Kettlebells","GHD","Landmine"],
+ equipOut:[],
+ phases:[
+  {name:"Foundation",weeks:"Weeks 1-4",setsReps:"3 x 12-15",tempo:"Controlled",rest:"1:15 compounds / 0:45 accessories",
+   desc:"Movement quality first. Warm-ups are 8-10 min with dedicated hip and ankle activation — bodyweight only. Establish a unilateral lower baseline. Introduce rotation work on upper days. Volume is moderate to avoid accumulating fatigue that bleeds into running.",
+   workouts:[
+    wkt("A",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Ankle CAR","2 x 10 each side"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Body Weight Hip Extension","2 x 15 each side"),e("Side Lying Hip Abduction","2 x 15 each side")]),
+     s("Main Set",[e("Barbell Squat","3 x 15"),e("Dumbbell Bulgarian Split Squat","3 x 12 each side"),e("Barbell Bench Press","3 x 15"),e("Barbell Bent Over Row","3 x 15"),e("Landmine Rotational Punch","3 x 12 each side")]),
+     s("Finisher",[e("Dumbbell Walking Lunge","3 x 12 each side"),e("Body Weight Cossack Squat","3 x 10 each side")])
+    ]),
+    wkt("B",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Active Thoracic Extension","2 x 10"),e("Body Weight Hip Extension","2 x 15 each side")]),
+     s("Main Set",[e("Barbell Romanian Deadlift","3 x 15"),e("Barbell Hip Thrust","3 x 15"),e("Dumbbell Bench Press","3 x 15"),e("Pull Up","3 x 12"),e("Cable Woodchopper","3 x 12 each side")]),
+     s("Finisher",[e("Body Weight Deficit Single Leg Eccentric Calf Raise","3 x 12 each side"),e("Body Weight Cossack Squat","3 x 10 each side")])
+    ]),
+    wkt("C",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Ankle CAR","2 x 10 each side"),e("Standing Hip Circle","2 x 10 each direction"),e("Side Lying Hip Abduction","2 x 15 each side")]),
+     s("Main Set",[e("Barbell Squat","3 x 15"),e("Barbell Bent Over Row","3 x 15"),e("Dumbbell Shoulder Press","3 x 15"),e("Nordic Hamstring Curl","3 x 8"),e("Landmine 180","3 x 12 each side")]),
+     s("Finisher",[e("Dumbbell Front Rack Walking Lunge","3 x 12 each side")])
+    ]),
+    wkt("UpperA",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Band External Rotation","2 x 15"),e("Active Thoracic Extension","2 x 10")]),
+     s("Main Set",[e("Barbell Bench Press","3 x 15"),e("Pull Up","3 x 12"),e("Dumbbell Shoulder Press","3 x 15")]),
+     s("Rotation and Mechanics",[e("Landmine Rotational Punch","3 x 12 each side"),e("Cable Bent Over Rear Delt Fly","3 x 15"),e("Cable Face Pull","3 x 15")])
+    ]),
+    wkt("UpperB",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Active Thoracic Extension","2 x 10"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Barbell Bent Over Row","3 x 15"),e("Dumbbell Shoulder Press","3 x 15"),e("Dumbbell Incline Press","3 x 15")]),
+     s("Rotation and Mechanics",[e("Cable Woodchopper","3 x 12 each side"),e("Dumbbell Single Arm Row","3 x 12 each side"),e("Cable Face Pull","3 x 15")])
+    ]),
+    wkt("LowerA",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Ankle CAR","2 x 10 each side"),e("Ankle Dorsiflexion Pulse","2 x 15 each side"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Body Weight Hip Extension","2 x 15 each side")]),
+     s("Main Set",[e("Barbell Squat","3 x 15"),e("Dumbbell Bulgarian Split Squat","3 x 12 each side"),e("Barbell Hip Thrust","3 x 15"),e("Dumbbell Single Leg Glute Bridge","3 x 12 each side"),e("Alternating Body Weight Step Up with Knee Drive","3 x 12 each side"),e("Body Weight Deficit Single Leg Eccentric Calf Raise","3 x 12 each side")])
+    ]),
+    wkt("LowerB",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Body Weight Hip Extension","2 x 15 each side"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Romanian Deadlift","3 x 15"),e("Nordic Hamstring Curl","3 x 8"),e("Barbell Hip Thrust","3 x 15"),e("Dumbbell Single Leg Romanian Deadlift","3 x 12 each side"),e("GHD Back Extension","3 x 15"),e("Alternating Dumbbell Reverse Lunge","3 x 12 each side")])
+    ])
+   ]
+  },
+  {name:"Volume",weeks:"Weeks 5-8",setsReps:"4 x 10-12",tempo:"Controlled",rest:"1:30 compounds / 1:00 accessories",
+   desc:"Build the muscle. Volume increases by roughly 25%. Plyometrics introduced on Lower days to develop reactive hamstring and glute strength. Upper accessories begin pairing as supersets. Double-duty hip-mobilizing lifts added.",
+   workouts:[
+    wkt("A",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Ankle CAR","2 x 10 each side"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Body Weight Hip Extension","2 x 15 each side")]),
+     s("Plyometrics",[e("Ankle Hops","3 x 20"),e("Alternating Lateral Bounds","3 x 8 each side")]),
+     s("Main Set",[e("Barbell Squat","4 x 12"),e("Dumbbell Bulgarian Split Squat","4 x 10 each side"),e("Barbell Bench Press","4 x 12"),e("Barbell Bent Over Row","4 x 12"),e("Landmine Rotational Punch","3 x 12 each side")]),
+     s("Finisher",[e("Alternating Kettlebell Reverse Lunge With Rotation","3 x 10 each side")])
+    ]),
+    wkt("B",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Active Thoracic Extension","2 x 10")]),
+     s("Plyometrics",[e("Alternating Lateral Bounds","3 x 8 each side"),e("Ankle Hops","3 x 20")]),
+     s("Main Set",[e("Barbell Romanian Deadlift","4 x 12"),e("Barbell Hip Thrust","4 x 12"),e("Dumbbell Bench Press","4 x 12"),e("Pull Up","4 x 10"),e("Cable Woodchopper","3 x 12 each side")]),
+     s("Finisher",[e("Landmine Cossack Squat","3 x 8 each side")])
+    ]),
+    wkt("C",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Ankle CAR","2 x 10 each side"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Plyometrics",[e("Ankle Hops","3 x 15"),e("Alternating Lateral Bounds","3 x 6 each side")]),
+     s("Main Set",[e("Barbell Squat","4 x 12"),e("Barbell Bent Over Row","4 x 12"),e("Dumbbell Shoulder Press","4 x 12"),e("Nordic Hamstring Curl","4 x 8"),e("Landmine 180","3 x 10 each side")]),
+     s("Finisher",[e("Alternating Kettlebell Reverse Lunge With Rotation","3 x 10 each side")])
+    ]),
+    wkt("UpperA",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Band External Rotation","2 x 15"),e("Active Thoracic Extension","2 x 10")]),
+     s("Main Set",[e("Barbell Bench Press","4 x 12"),e("Pull Up","4 x 10"),e("Dumbbell Shoulder Press","4 x 12")]),
+     s("Rotation and Mechanics",[e("Landmine Rotational Punch","3 x 12 each side"),e("Cable Bent Over Rear Delt Fly","3 x 15 (superset)"),e("Cable Face Pull","3 x 15 (superset)")])
+    ]),
+    wkt("UpperB",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Active Thoracic Extension","2 x 10"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Barbell Bent Over Row","4 x 12"),e("Dumbbell Shoulder Press","4 x 12"),e("Dumbbell Incline Press","4 x 12")]),
+     s("Rotation and Mechanics",[e("Cable Woodchopper","3 x 12 each side"),e("Dumbbell Single Arm Row","3 x 12 each side (superset)"),e("Landmine Anti-Rotation Press","3 x 12 each side (superset)")])
+    ]),
+    wkt("LowerA",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Ankle CAR","2 x 10 each side"),e("Ankle Dorsiflexion Pulse","2 x 15 each side"),e("90/90 External Hip Rotation Stretch","2 x 10 each side")]),
+     s("Plyometrics",[e("Ankle Hops","3 x 20"),e("Alternating Lateral Bounds","3 x 8 each side")]),
+     s("Main Set",[e("Barbell Squat","4 x 12"),e("Dumbbell Bulgarian Split Squat","4 x 10 each side"),e("Barbell Hip Thrust","4 x 12"),e("Dumbbell Single Leg Glute Bridge","3 x 12 each side"),e("Body Weight Deficit Single Leg Eccentric Calf Raise","3 x 12 each side")])
+    ]),
+    wkt("LowerB",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Body Weight Hip Extension","2 x 15 each side")]),
+     s("Plyometrics",[e("Alternating Lateral Bounds","3 x 8 each side"),e("Ankle Hops","3 x 15")]),
+     s("Main Set",[e("Barbell Romanian Deadlift","4 x 12"),e("Nordic Hamstring Curl","4 x 8"),e("Barbell Hip Thrust","4 x 12"),e("Dumbbell Single Leg Romanian Deadlift","3 x 12 each side"),e("GHD Back Extension","3 x 15")])
+    ])
+   ]
+  },
+  {name:"Performance",weeks:"Weeks 9-12",setsReps:"4-5 x 6-8",tempo:"Explosive concentric",rest:"2:00 compounds / 1:00 accessories",
+   desc:"Strength meets power. Complex pairs introduced: a heavy compound lift immediately followed by a reactive plyo. Single-leg power is the emphasis on Lower days. Reactive hamstring work peaks. Upper rotation gets heavier with anti-rotation presses.",
+   workouts:[
+    wkt("A",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Ankle CAR","2 x 10 each side"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Body Weight Hip Extension","2 x 15 each side")]),
+     s("Plyometrics",[e("Broad Jump","4 x 5 (complex pair with Squat)"),e("Alternating Lateral Bounds","4 x 6 each side")]),
+     s("Main Set",[e("Barbell Squat","5 x 6"),e("Dumbbell Bulgarian Split Squat","4 x 6 each side"),e("Barbell Bench Press","5 x 6"),e("Barbell Bent Over Row","5 x 6"),e("Landmine Rotational Punch","4 x 10 each side")]),
+     s("Finisher",[e("Alternating Kettlebell Reverse Lunge With Rotation","3 x 8 each side")])
+    ]),
+    wkt("B",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Active Thoracic Extension","2 x 10")]),
+     s("Plyometrics",[e("Drop Jump","4 x 4"),e("Alternating Lateral Bounds","4 x 6 each side")]),
+     s("Main Set",[e("Barbell Romanian Deadlift","5 x 6"),e("Barbell Hip Thrust","4 x 8"),e("Dumbbell Bench Press","4 x 8"),e("Pull Up","5 x 6"),e("Cable Woodchopper","4 x 10 each side")]),
+     s("Finisher",[e("Landmine Cossack Squat","3 x 6 each side")])
+    ]),
+    wkt("C",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Ankle CAR","2 x 10 each side"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Plyometrics",[e("Broad Jump","4 x 5"),e("Drop Jump","3 x 4")]),
+     s("Main Set",[e("Barbell Squat","5 x 6"),e("Barbell Bent Over Row","5 x 6"),e("Dumbbell Shoulder Press","4 x 8"),e("Nordic Hamstring Curl","4 x 6"),e("Landmine 180","3 x 10 each side")]),
+     s("Finisher",[e("GHD Hip Extension","3 x 12")])
+    ]),
+    wkt("UpperA",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Band External Rotation","2 x 15"),e("Active Thoracic Extension","2 x 10")]),
+     s("Main Set",[e("Barbell Bench Press","5 x 6"),e("Pull Up","5 x 6"),e("Dumbbell Shoulder Press","4 x 8")]),
+     s("Rotation and Mechanics",[e("Landmine Rotational Punch","4 x 10 each side"),e("Cable Bent Over Rear Delt Fly","3 x 12"),e("Cable Face Pull","3 x 12")])
+    ]),
+    wkt("UpperB",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Active Thoracic Extension","2 x 10"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Barbell Bent Over Row","5 x 6"),e("Dumbbell Shoulder Press","4 x 8"),e("Dumbbell Incline Press","4 x 8")]),
+     s("Rotation and Mechanics",[e("Cable Woodchopper","3 x 10 each side"),e("Landmine Anti-Rotation Press","3 x 12 each side")])
+    ]),
+    wkt("LowerA",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("Ankle CAR","2 x 10 each side"),e("Ankle Dorsiflexion Pulse","2 x 15 each side"),e("90/90 External Hip Rotation Stretch","2 x 10 each side")]),
+     s("Plyometrics",[e("Alternating Lateral Bounds","4 x 6 each side"),e("Single Leg Depth Jump","3 x 3 each side")]),
+     s("Main Set",[e("Barbell Squat","5 x 6"),e("Dumbbell Bulgarian Split Squat","4 x 6 each side"),e("Barbell Hip Thrust","4 x 8"),e("Body Weight Deficit Single Leg Eccentric Calf Raise","3 x 12 each side")])
+    ]),
+    wkt("LowerB",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Body Weight Hip Extension","2 x 15 each side")]),
+     s("Plyometrics",[e("Drop Jump","4 x 4"),e("Broad Jump","4 x 5")]),
+     s("Main Set",[e("Barbell Romanian Deadlift","5 x 6"),e("Nordic Hamstring Curl","4 x 6"),e("Barbell Hip Thrust","4 x 8"),e("GHD Hip Extension","3 x 15"),e("Landmine Romanian Deadlift","3 x 8 each side")])
+    ])
+   ]
+  }
+ ]
+},
+
+// ════════════════════════════════════════════
+// RESTORE
+// ════════════════════════════════════════════
+{id:"restore",name:"RESTORE",goal:"Mobility and Injury Prevention",color:"#0284C7",
+ desc:"For clients with recurring injuries, chronic aches, or a primary goal of longevity. Each session has a distinct joint focus in the warm-up, rotating through shoulder/thoracic, hip/lumbar, and ankle/knee across the 7 workout types. Volume is spread across all three movement planes. Loaded mobility exercises expand range of motion under tension. Isometric holds at end range are the primary tool for tendon health. Tempo is 3-1-1 or 3-2-1 throughout the entire program. NOTE: Kettlebell Good Morning used in place of Dumbbell Good Morning (not yet in custom catalog). Deep Kettlebell Push Up not yet in catalog — coach to create before uploading.",
+ equipIn:["Barbell","Dumbbells","Cable Machine","Kettlebells","Resistance Bands","Landmine"],
+ equipOut:[],
+ phases:[
+  {name:"Assess and Base",weeks:"Weeks 1-4",setsReps:"3 x 12-15",tempo:"3-1-1",rest:"1:00 compounds / 0:45 accessories",
+   desc:"ROM baseline assessment at program start. Comfortable depth on all exercises. Isometric holds at 20-30 seconds. Joint prep rotates through all joints across the 7 workout types. Coach records starting ROM measures for re-assessment at Phase 3 end.",
+   workouts:[
+    wkt("A",[
+     s("Warm-Up (Shoulder and Thoracic)",[e("Elliptical Trainer","5 min"),e("Active Thoracic Extension","2 x 10"),e("Band External Rotation","2 x 15"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Cyclist Squat","3 x 15 @ 3-1-1 full depth"),e("Dumbbell Bench Press","3 x 15 @ 3-1-1"),e("Pull Up","3 x 12 @ 3-1-1"),e("Barbell Romanian Deadlift","3 x 15 @ 3-1-1"),e("Dumbbell Shoulder Press","3 x 15"),e("Cable Woodchopper","3 x 15 each side")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","3 x 12 @ 3-1-1"),e("Dumbbell External Rotation","3 x 12 each side")]),
+     s("Isometric Finisher",[e("Body Weight Isometric Split Squats","2 x 25 sec each side")])
+    ]),
+    wkt("B",[
+     s("Warm-Up (Hip and Lumbar)",[e("Elliptical Trainer","5 min"),e("5 Way Hip","2 x 10 each side"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Dumbbell Lateral Lunge","3 x 12 each side @ 3-1-1"),e("Dumbbell Single Arm Row","3 x 12 each side @ 3-1-1"),e("Dumbbell Incline Press","3 x 15 @ 3-1-1"),e("Barbell Romanian Deadlift","3 x 15"),e("Cyclist Squat","3 x 15")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","3 x 12"),e("Deep Kettlebell Push Up","3 x 10 (coach to verify custom exercise)")]),
+     s("Isometric Finisher",[e("Isometric Deep Lunge Stretch","2 x 25 sec each side")])
+    ]),
+    wkt("C",[
+     s("Warm-Up (Ankle and Knee)",[e("Elliptical Trainer","5 min"),e("Ankle CAR","2 x 10 each side"),e("Ankle Circles","2 x 10 each side"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Cable Woodchopper","3 x 15 each side @ 3-1-1"),e("Cyclist Squat","3 x 15 @ 3-1-1"),e("Pull Up","3 x 12"),e("Landmine 180","3 x 12 each side"),e("Alternating Kettlebell Reverse Lunge With Rotation","3 x 12 each side"),e("Barbell Romanian Deadlift","3 x 15")]),
+     s("Loaded Mobility",[e("Kettlebell Good Morning","3 x 12 @ 3-1-1"),e("Dumbbell Jefferson Curl","3 x 12")]),
+     s("Isometric Finisher",[e("Body Weight Single Leg Isometric Glute Bridge","2 x 25 sec each side")])
+    ]),
+    wkt("UpperA",[
+     s("Warm-Up (Shoulder and Wrist)",[e("Elliptical Trainer","5 min"),e("Shoulder CARs","2 x 10 each side"),e("Band External Rotation","2 x 15"),e("Ankle CAR","2 x 10 each side")]),
+     s("Main Set",[e("Dumbbell Bench Press","3 x 15 @ 3-1-1"),e("Pull Up","3 x 12 @ 3-1-1"),e("Dumbbell Shoulder Press","3 x 15"),e("Cable Woodchopper","3 x 15 each side"),e("Cable Bent Over Rear Delt Fly","3 x 15")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","3 x 12")]),
+     s("Isometric Finisher",[e("Isometric Push Up","2 x 30 sec")])
+    ]),
+    wkt("UpperB",[
+     s("Warm-Up (Thoracic and Neck)",[e("Elliptical Trainer","5 min"),e("Active Thoracic Extension","2 x 10"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Barbell Overhead Press","3 x 15 @ 3-1-1"),e("Barbell Bent Over Row","3 x 15 @ 3-1-1"),e("Dumbbell Incline Press","3 x 15"),e("Cable Face Pull","3 x 15"),e("Landmine Anti-Rotation Press","3 x 12 each side")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","3 x 12")]),
+     s("Isometric Finisher",[e("Isometric Pull Up","2 x 25 sec")])
+    ]),
+    wkt("LowerA",[
+     s("Warm-Up (Hip and Glute)",[e("Elliptical Trainer","5 min"),e("5 Way Hip","2 x 10 each side"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Dumbbell Glute Bridge","2 x 15")]),
+     s("Main Set",[e("Cyclist Squat","3 x 15 @ 3-1-1 full depth"),e("Barbell Romanian Deadlift","3 x 15 @ 3-1-1"),e("Dumbbell Lateral Lunge","3 x 12 each side"),e("Barbell Hip Thrust","3 x 15")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","3 x 12"),e("Body Weight Cossack Squat","3 x 10 each side")]),
+     s("Isometric Finisher",[e("Body Weight Isometric Split Squats","2 x 25 sec each side")])
+    ]),
+    wkt("LowerB",[
+     s("Warm-Up (Ankle and Foot)",[e("Elliptical Trainer","5 min"),e("Ankle CAR","2 x 10 each side"),e("Ankle Dorsiflexion Pulse","2 x 15 each side"),e("Band 4 Way Ankle","2 x 10 each side")]),
+     s("Main Set",[e("Barbell Romanian Deadlift","3 x 15 @ 3-1-1"),e("Cyclist Squat","3 x 15"),e("Body Weight Eccentric Pistol Squat","3 x 8 each side"),e("Body Weight Deficit Single Leg Eccentric Calf Raise","3 x 12 each side")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","3 x 12 @ 3-1-1")]),
+     s("Isometric Finisher",[e("Isometric Bent Knee Soleus Raise","2 x 25 sec each side")])
+    ])
+   ]
+  },
+  {name:"Loaded Mobility",weeks:"Weeks 5-8",setsReps:"3 x 10-12",tempo:"3-2-1",rest:"1:15 compounds / 0:45 accessories",
+   desc:"Progressive ROM under load. Cossack Squats become weighted. Jefferson Curl load increases. Supersets introduced throughout. Isometric holds extend to 30-40 seconds. Rotational work adds a third-plane exercise to every session.",
+   workouts:[
+    wkt("A",[
+     s("Warm-Up (Shoulder and Thoracic)",[e("Elliptical Trainer","5 min"),e("Active Thoracic Extension","2 x 10"),e("Band External Rotation","2 x 15"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Cyclist Squat","3 x 12 @ 3-2-1 deeper"),e("Dumbbell Bench Press","3 x 12 @ 3-2-1"),e("Pull Up","3 x 10 @ 3-2-1"),e("Barbell Romanian Deadlift","3 x 12 @ 3-2-1"),e("Dumbbell Shoulder Press","3 x 12")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","3 x 10 heavier @ 3-2-1"),e("Landmine Cossack Squat","3 x 8 each side"),e("Body Weight Eccentric Pistol Squat","3 x 8 each side")]),
+     s("Isometric Finisher",[e("Body Weight Isometric Split Squats","2 x 30-40 sec each side")])
+    ]),
+    wkt("B",[
+     s("Warm-Up (Hip and Lumbar)",[e("Elliptical Trainer","5 min"),e("5 Way Hip","2 x 10 each side"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Landmine Cossack Squat","3 x 10 each side @ 3-2-1"),e("Dumbbell Single Arm Row","3 x 12 each side @ 3-2-1"),e("Dumbbell Incline Press","3 x 12 @ 3-2-1"),e("Barbell Romanian Deadlift","3 x 12"),e("Barbell Hip Thrust","3 x 12")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","3 x 10 heavier"),e("Deep Kettlebell Push Up","3 x 10 (coach to verify custom exercise)")]),
+     s("Isometric Finisher",[e("Isometric Deep Lunge Stretch","2 x 30-40 sec each side")])
+    ]),
+    wkt("C",[
+     s("Warm-Up (Ankle and Knee)",[e("Elliptical Trainer","5 min"),e("Ankle CAR","2 x 10 each side"),e("Ankle Dorsiflexion Pulse","2 x 15 each side"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Cable Woodchopper","3 x 12 each side @ 3-2-1"),e("Cyclist Squat","3 x 12 @ 3-2-1"),e("Pull Up","3 x 10"),e("Landmine 180","3 x 10 each side"),e("Alternating Kettlebell Reverse Lunge With Rotation","3 x 10 each side"),e("Barbell Romanian Deadlift","3 x 12")]),
+     s("Loaded Mobility",[e("Kettlebell Good Morning","3 x 10 @ 3-2-1"),e("Dumbbell Jefferson Curl","3 x 10")]),
+     s("Isometric Finisher",[e("Body Weight Single Leg Isometric Glute Bridge","2 x 30-40 sec each side")])
+    ]),
+    wkt("UpperA",[
+     s("Warm-Up (Shoulder and Wrist)",[e("Elliptical Trainer","5 min"),e("Shoulder CARs","2 x 10 each side"),e("Band External Rotation","2 x 15")]),
+     s("Main Set",[e("Dumbbell Bench Press","3 x 12 @ 3-2-1"),e("Pull Up","3 x 10 @ 3-2-1"),e("Dumbbell Shoulder Press","3 x 12")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","3 x 10 heavier"),e("Dumbbell External Rotation","3 x 12 each side")]),
+     s("Isometric Finisher",[e("Isometric Push Up","2 x 35 sec")])
+    ]),
+    wkt("UpperB",[
+     s("Warm-Up (Thoracic and Neck)",[e("Elliptical Trainer","5 min"),e("Active Thoracic Extension","2 x 10"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Barbell Overhead Press","3 x 12 @ 3-2-1"),e("Barbell Bent Over Row","3 x 12 @ 3-2-1"),e("Dumbbell Incline Press","3 x 12"),e("Cable Face Pull","3 x 15"),e("Landmine Anti-Rotation Press","3 x 12 each side")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","3 x 10")]),
+     s("Isometric Finisher",[e("Isometric Pull Up","2 x 30-40 sec")])
+    ]),
+    wkt("LowerA",[
+     s("Warm-Up (Hip and Glute)",[e("Elliptical Trainer","5 min"),e("5 Way Hip","2 x 10 each side"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Dumbbell Glute Bridge","2 x 15")]),
+     s("Main Set",[e("Cyclist Squat","3 x 12 @ 3-2-1 deeper"),e("Barbell Romanian Deadlift","3 x 12 @ 3-2-1"),e("Landmine Cossack Squat","3 x 8 each side"),e("Barbell Hip Thrust","3 x 12")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","3 x 10"),e("Body Weight Eccentric Pistol Squat","3 x 8 each side")]),
+     s("Isometric Finisher",[e("Body Weight Isometric Split Squats","2 x 30-40 sec each side")])
+    ]),
+    wkt("LowerB",[
+     s("Warm-Up (Ankle and Foot)",[e("Elliptical Trainer","5 min"),e("Ankle CAR","2 x 10 each side"),e("Ankle Dorsiflexion Pulse","2 x 15 each side"),e("Band 4 Way Ankle","2 x 10 each side")]),
+     s("Main Set",[e("Barbell Romanian Deadlift","3 x 12 @ 3-2-1"),e("Landmine Cossack Squat","3 x 8 each side"),e("Body Weight Eccentric Pistol Squat","3 x 8 each side"),e("Body Weight Deficit Single Leg Eccentric Calf Raise","3 x 12 each side")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","3 x 10 heavier @ 3-2-1")]),
+     s("Isometric Finisher",[e("Isometric Bent Knee Soleus Raise","2 x 35 sec each side")])
+    ])
+   ]
+  },
+  {name:"Strength Integration",weeks:"Weeks 9-12",setsReps:"4 x 6-8",tempo:"3-2-1",rest:"1:30 compounds / 1:00 accessories",
+   desc:"Strength through the full ROM earned in Phases 1 and 2. Loads increase while maintaining the same deep range. Isometric holds peak at 45 seconds. Tendon health finishers prioritized. ROM re-assessment at Week 4 compared to Phase 1 baseline.",
+   workouts:[
+    wkt("A",[
+     s("Warm-Up (Shoulder and Thoracic)",[e("Elliptical Trainer","5 min"),e("Active Thoracic Extension","2 x 10"),e("Shoulder CARs","2 x 10 each side"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Cyclist Squat","4 x 8 @ 3-2-1 full depth"),e("Dumbbell Bench Press","4 x 8 @ 3-2-1"),e("Pull Up","4 x 8 @ 3-2-1"),e("Barbell Romanian Deadlift","4 x 8 @ 3-2-1"),e("Dumbbell Shoulder Press","4 x 8")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","4 x 8 heaviest @ 3-2-1"),e("Dumbbell External Rotation","3 x 12 each side")]),
+     s("Isometric Finisher",[e("Body Weight Isometric Split Squats","2 x 45 sec each side")])
+    ]),
+    wkt("B",[
+     s("Warm-Up (Hip and Lumbar)",[e("Elliptical Trainer","5 min"),e("5 Way Hip","2 x 10 each side"),e("90/90 External Hip Rotation Stretch","2 x 10 each side"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Landmine Cossack Squat","4 x 6 each side heavier"),e("Dumbbell Single Arm Row","4 x 8 each side @ 3-2-1"),e("Dumbbell Incline Press","4 x 8 @ 3-2-1"),e("Barbell Romanian Deadlift","4 x 8 @ 3-2-1"),e("Barbell Hip Thrust","4 x 8")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","4 x 8 heaviest"),e("Deep Kettlebell Push Up","3 x 10 (coach to verify custom exercise)")]),
+     s("Isometric Finisher",[e("Isometric Deep Lunge Stretch","2 x 45 sec each side")])
+    ]),
+    wkt("C",[
+     s("Warm-Up (Ankle and Knee)",[e("Elliptical Trainer","5 min"),e("Ankle CAR","2 x 10 each side"),e("Active Thoracic Extension","2 x 10"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Landmine Rotational Punch","4 x 10 each side"),e("Cyclist Squat","4 x 8 @ 3-2-1"),e("Pull Up","4 x 8"),e("Landmine 180","3 x 10 each side"),e("Alternating Kettlebell Reverse Lunge With Rotation","4 x 8 each side"),e("Barbell Romanian Deadlift","4 x 8")]),
+     s("Loaded Mobility",[e("Kettlebell Good Morning","4 x 8 @ 3-2-1"),e("Dumbbell Jefferson Curl","4 x 8")]),
+     s("Isometric Finisher",[e("Body Weight Single Leg Isometric Glute Bridge","2 x 45 sec each side")])
+    ]),
+    wkt("UpperA",[
+     s("Warm-Up (Shoulder and Wrist)",[e("Elliptical Trainer","5 min"),e("Shoulder CARs","2 x 10 each side"),e("Band External Rotation","2 x 15")]),
+     s("Main Set",[e("Dumbbell Bench Press","4 x 8 @ 3-2-1"),e("Pull Up","4 x 8 @ 3-2-1"),e("Dumbbell Shoulder Press","4 x 8"),e("Cable Woodchopper","3 x 10 each side"),e("Cable Bent Over Rear Delt Fly","3 x 12")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","4 x 8 heaviest")]),
+     s("Isometric Finisher",[e("Isometric Push Up","2 x 45 sec")])
+    ]),
+    wkt("UpperB",[
+     s("Warm-Up (Thoracic and Neck)",[e("Elliptical Trainer","5 min"),e("Active Thoracic Extension","2 x 10"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Barbell Overhead Press","4 x 8 @ 3-2-1"),e("Barbell Bent Over Row","4 x 8 @ 3-2-1"),e("Dumbbell Incline Press","4 x 8"),e("Cable Face Pull","3 x 12"),e("Landmine Anti-Rotation Press","3 x 12 each side")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","3 x 8")]),
+     s("Isometric Finisher",[e("Isometric Pull Up","2 x 45 sec")])
+    ]),
+    wkt("LowerA",[
+     s("Warm-Up (Hip and Glute)",[e("Elliptical Trainer","5 min"),e("5 Way Hip","2 x 10 each side"),e("Shoulder CARs","2 x 10 each side"),e("Ankle CAR","2 x 10 each side")]),
+     s("Main Set",[e("Cyclist Squat","4 x 8 @ 3-2-1 full depth heavy"),e("Barbell Romanian Deadlift","4 x 8 @ 3-2-1"),e("Landmine Cossack Squat","4 x 6 each side heavier"),e("Barbell Hip Thrust","4 x 8")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","4 x 8 heaviest"),e("Body Weight Eccentric Pistol Squat","3 x 8 each side")]),
+     s("Isometric Finisher",[e("Body Weight Isometric Split Squats","2 x 45 sec each side")])
+    ]),
+    wkt("LowerB",[
+     s("Warm-Up (Ankle and Foot)",[e("Elliptical Trainer","5 min"),e("Ankle CAR","2 x 10 each side"),e("Ankle Dorsiflexion Pulse","2 x 15 each side"),e("Band 4 Way Ankle","2 x 10 each side")]),
+     s("Main Set",[e("Barbell Romanian Deadlift","4 x 8 @ 3-2-1"),e("Landmine Cossack Squat","4 x 6 each side"),e("Body Weight Eccentric Pistol Squat","3 x 8 each side"),e("Body Weight Deficit Single Leg Eccentric Calf Raise","3 x 12 each side")]),
+     s("Loaded Mobility",[e("Dumbbell Jefferson Curl","4 x 8 heaviest @ 3-2-1")]),
+     s("Isometric Finisher",[e("Isometric Bent Knee Soleus Raise","2 x 45 sec each side")])
+    ])
+   ]
+  }
+ ]
+},
+
+// ════════════════════════════════════════════
+// RISE
+// ════════════════════════════════════════════
+{id:"rise",name:"RISE",goal:"Recomp for Office and Tech Workers",color:"#EA580C",
+ desc:"For sedentary clients who sit most of the day. Every session opens with a combined 5-min cardio + movement prep warm-up. No seated machines. Max one traveling exercise is woven into the main set each session. A conditioning block ends every full body and lower session. Cool-down is a short movement flow (3 exercises max).",
+ equipIn:["Barbell","Dumbbells","Cable Machine","Smith Machine","Kettlebells","Sled","Jump Rope","Battle Rope"],
+ equipOut:["Leg Press Machine","Seated Chest Press Machine","Lat Pulldown Machine"],
+ phases:[
+  {name:"Foundation",weeks:"Weeks 1-4",setsReps:"3 x 12",tempo:"Controlled",rest:"1:15 compounds / 0:45 accessories",
+   desc:"Establish the habit of full-body loaded movement. Introduce carries and traveling work. 5-minute cardio warm-up is mandatory every session. 2-round conditioning finisher at the end of Full Body and Lower sessions. Cool-down is a 3-exercise movement flow.",
+   workouts:[
+    wkt("A",[
+     s("Warm-Up",[e("Assault Bike","5 min (or Treadmill Incline Jog / Jump Rope)"),e("Inchworm","2 x 10"),e("Deep Squat Reach","2 x 10 each side"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Squat","3 x 12"),e("Dumbbell Bench Press","3 x 12"),e("Barbell Bent Over Row","3 x 12"),e("Dumbbell Shoulder Press","3 x 12"),e("Dumbbell Bulgarian Split Squat","3 x 12 each side"),e("Barbell Hip Thrust","3 x 12"),e("Dumbbell Farmer Carry March","3 x 30m")]),
+     s("Conditioning",[e("Burpee","2 rounds x 10"),e("Jump Rope","2 rounds x 45 sec"),e("Dumbbell Goblet Carry","2 rounds x 20m")]),
+     s("Cool-Down",[e("Cat Cow","10 reps"),e("Active Pigeon","45 sec each side"),e("Lizard Stretch","45 sec each side")])
+    ]),
+    wkt("B",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min (or Assault Bike / Jump Rope)"),e("Standing Hip Circle","2 x 10 each direction"),e("Inchworm","2 x 10")]),
+     s("Main Set",[e("Barbell Deadlift","3 x 12"),e("Pull Up","3 x 10"),e("Dumbbell Incline Press","3 x 12"),e("Dumbbell Lateral Lunge","3 x 12 each side"),e("Barbell Bent Over Row","3 x 12"),e("Dumbbell Farmer Carry March","3 x 30m")]),
+     s("Conditioning",[e("Jump Rope","2 rounds x 45 sec"),e("Dumbbell Goblet Carry","2 rounds x 20m"),e("Burpee","2 rounds x 10")]),
+     s("Cool-Down",[e("Lizard Stretch","45 sec each side"),e("Active Pigeon","45 sec each side"),e("Child Pose Rocks","10 reps")])
+    ]),
+    wkt("C",[
+     s("Warm-Up",[e("Jump Rope","5 min (or Assault Bike / Treadmill)"),e("Inchworm","2 x 10"),e("Deep Squat Reach","2 x 10 each side")]),
+     s("Main Set",[e("Barbell Squat","3 x 12"),e("Cable Bar Standing Chest Press","3 x 12"),e("Barbell Bent Over Row","3 x 12"),e("Landmine Rotational Punch","3 x 12 each side"),e("Dumbbell Walking Lunge","3 x 12 each side")]),
+     s("Conditioning",[e("Burpee","2 rounds x 10"),e("Dumbbell Goblet Carry","2 rounds x 20m"),e("Jump Rope","2 rounds x 45 sec")]),
+     s("Cool-Down",[e("Child Pose Rocks","10 reps"),e("Active Pigeon","45 sec each side"),e("Elevated Pigeon","45 sec each side")])
+    ]),
+    wkt("UpperA",[
+     s("Warm-Up",[e("Assault Bike","5 min (or Jump Rope)"),e("Band External Rotation","2 x 15"),e("Shoulder CARs","2 x 10 each side")]),
+     s("Main Set",[e("Dumbbell Bench Press","3 x 12"),e("Pull Up","3 x 10"),e("Cable Bar Standing Military Press","3 x 12"),e("Cable Bent Over Rear Delt Fly","3 x 15"),e("Landmine Rotational Punch","3 x 12 each side"),e("Dumbbell Farmer Carry March","2 x 25m")]),
+     s("Cool-Down",[e("Alternating Kneeling Chest Stretch","30 sec each side"),e("Cat Cow","10 reps"),e("Active Pigeon","45 sec each side")])
+    ]),
+    wkt("UpperB",[
+     s("Warm-Up",[e("Jump Rope","5 min (or Assault Bike)"),e("Active Thoracic Extension","2 x 10"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Barbell Overhead Press","3 x 12"),e("Barbell Bent Over Row","3 x 12"),e("Cable Bar Standing Chest Press","3 x 12"),e("Dumbbell Single Arm Row","3 x 12 each side"),e("Cable Woodchopper","3 x 12 each side"),e("Dumbbell Overhead Carry","2 x 20m")]),
+     s("Cool-Down",[e("Lizard Twist with Reach","45 sec each side"),e("Cat Cow","10 reps"),e("Elevated Pigeon","45 sec each side")])
+    ]),
+    wkt("LowerA",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min (or Assault Bike)"),e("Standing Hip Circle","2 x 10 each direction"),e("Ankle Dorsiflexion Pulse","2 x 15 each side")]),
+     s("Main Set",[e("Barbell Squat","3 x 12"),e("Dumbbell Bulgarian Split Squat","3 x 12 each side"),e("Barbell Hip Thrust","3 x 12"),e("Dumbbell Walking Lunge","3 x 12 each side")]),
+     s("Conditioning",[e("Burpee","2 rounds x 10"),e("Jump Rope","2 rounds x 45 sec"),e("Dumbbell Farmer Carry March","2 rounds x 30m")]),
+     s("Cool-Down",[e("90/90 External Hip Rotation Stretch","45 sec each side"),e("Active Pigeon","45 sec each side"),e("Cat Cow","10 reps")])
+    ]),
+    wkt("LowerB",[
+     s("Warm-Up",[e("Jump Rope","5 min (or Treadmill Incline Jog)"),e("Inchworm","2 x 10"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Deadlift","3 x 12"),e("Barbell Romanian Deadlift","3 x 12"),e("Dumbbell Lateral Lunge","3 x 12 each side"),e("Dumbbell Farmer Carry March","3 x 30m")]),
+     s("Conditioning",[e("Jump Rope","2 rounds x 45 sec"),e("Dumbbell Walking Lunge","2 rounds x 12 each side"),e("Burpee","2 rounds x 10")]),
+     s("Cool-Down",[e("Lizard Stretch","45 sec each side"),e("Active Pigeon","45 sec each side"),e("Child Pose Rocks","10 reps")])
+    ])
+   ]
+  },
+  {name:"Conditioning",weeks:"Weeks 5-8",setsReps:"4 x 10",tempo:"Controlled",rest:"1:30 compounds / 0:45 accessories",
+   desc:"Volume up, conditioning intensity up. Accessories superset throughout. 3-round conditioning circuits replace 2-round. Sled work introduced.",
+   workouts:[
+    wkt("A",[
+     s("Warm-Up",[e("Assault Bike","5 min (or Treadmill Incline Jog / Jump Rope)"),e("Inchworm","2 x 10"),e("Active Thoracic Extension","2 x 10"),e("Ankle Dorsiflexion Pulse","2 x 15 each side")]),
+     s("Main Set",[e("Barbell Squat","4 x 10"),e("Dumbbell Bench Press","4 x 10"),e("Barbell Bent Over Row","4 x 10"),e("Dumbbell Shoulder Press","4 x 10"),e("Dumbbell Bulgarian Split Squat","4 x 10 each side"),e("Barbell Hip Thrust","4 x 10"),e("Dumbbell Front Rack Walking Lunge","3 x 12 each side")]),
+     s("Conditioning",[e("Burpee","3 rounds x 10"),e("Sled Push","3 rounds x 20m"),e("Dumbbell Goblet Carry","3 rounds x 20m")]),
+     s("Cool-Down",[e("Cat Cow","10 reps"),e("Active Pigeon","45 sec each side"),e("Lizard Stretch","45 sec each side")])
+    ]),
+    wkt("B",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min (or Assault Bike / Jump Rope)"),e("Standing Hip Circle","2 x 10 each direction"),e("Active Thoracic Extension","2 x 10")]),
+     s("Main Set",[e("Barbell Deadlift","4 x 10"),e("Pull Up","4 x 10"),e("Dumbbell Incline Press","4 x 10"),e("Dumbbell Lateral Lunge","4 x 10 each side"),e("Cable Woodchopper","3 x 12 each side"),e("Dumbbell Farmer Carry March","3 x 30m")]),
+     s("Conditioning",[e("Jump Rope","3 rounds x 45 sec"),e("Dumbbell Goblet Carry","3 rounds x 20m"),e("Burpee","3 rounds x 10")]),
+     s("Cool-Down",[e("Lizard Stretch","45 sec each side"),e("Active Pigeon","45 sec each side"),e("Child Pose Rocks","10 reps")])
+    ]),
+    wkt("C",[
+     s("Warm-Up",[e("Jump Rope","5 min (or Assault Bike / Treadmill)"),e("Inchworm","2 x 10"),e("Deep Squat Reach","2 x 10 each side")]),
+     s("Main Set",[e("Barbell Squat","4 x 10"),e("Cable Bar Standing Chest Press","4 x 10"),e("Barbell Bent Over Row","4 x 10"),e("Landmine Rotational Punch","3 x 12 each side"),e("Dumbbell Suitcase Walking Lunge","3 x 10 each side")]),
+     s("Conditioning",[e("Burpee","3 rounds x 10"),e("Sled Push","3 rounds x 20m"),e("Jump Rope","3 rounds x 45 sec")]),
+     s("Cool-Down",[e("Child Pose Rocks","10 reps"),e("Active Pigeon","45 sec each side"),e("Lizard Twist with Reach","45 sec each side")])
+    ]),
+    wkt("UpperA",[
+     s("Warm-Up",[e("Assault Bike","5 min (or Jump Rope)"),e("Band External Rotation","2 x 15"),e("Shoulder CARs","2 x 10 each side")]),
+     s("Main Set",[e("Dumbbell Bench Press","4 x 10"),e("Pull Up","4 x 10"),e("Cable Bar Standing Military Press","4 x 10"),e("Cable Bent Over Rear Delt Fly","3 x 15 (superset)"),e("Landmine Rotational Punch","3 x 12 each side (superset)"),e("Dumbbell Single Arm Overhead Carry","2 x 20m each side")]),
+     s("Cool-Down",[e("Alternating Kneeling Chest Stretch","30 sec each side"),e("Cat Cow","10 reps"),e("Active Pigeon","45 sec each side")])
+    ]),
+    wkt("UpperB",[
+     s("Warm-Up",[e("Jump Rope","5 min (or Assault Bike)"),e("Active Thoracic Extension","2 x 10"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Barbell Overhead Press","4 x 10"),e("Barbell Bent Over Row","4 x 10"),e("Cable Bar Standing Chest Press","4 x 10"),e("Dumbbell Single Arm Row","4 x 12 each side"),e("Cable Woodchopper","3 x 12 each side (superset)"),e("Dumbbell Overhead Carry","2 x 20m")]),
+     s("Cool-Down",[e("Lizard Twist with Reach","45 sec each side"),e("Cat Cow","10 reps"),e("Elevated Pigeon","45 sec each side")])
+    ]),
+    wkt("LowerA",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min (or Assault Bike)"),e("Standing Hip Circle","2 x 10 each direction"),e("Ankle Dorsiflexion Pulse","2 x 15 each side")]),
+     s("Main Set",[e("Barbell Squat","4 x 10"),e("Dumbbell Bulgarian Split Squat","4 x 10 each side"),e("Barbell Hip Thrust","4 x 10"),e("Dumbbell Front Rack Walking Lunge","4 x 12 each side")]),
+     s("Conditioning",[e("Burpee","3 rounds x 10"),e("Sled Push","3 rounds x 20m"),e("Jump Rope","3 rounds x 45 sec")]),
+     s("Cool-Down",[e("90/90 External Hip Rotation Stretch","45 sec each side"),e("Active Pigeon","45 sec each side"),e("Cat Cow","10 reps")])
+    ]),
+    wkt("LowerB",[
+     s("Warm-Up",[e("Jump Rope","5 min (or Treadmill Incline Jog)"),e("Inchworm","2 x 10"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Deadlift","4 x 10"),e("Barbell Romanian Deadlift","4 x 10"),e("Dumbbell Lateral Lunge","4 x 10 each side"),e("Dumbbell Farmer Carry March","3 x 30m")]),
+     s("Conditioning",[e("Jump Rope","3 rounds x 45 sec"),e("Sled Push","3 rounds x 20m"),e("Burpee","3 rounds x 10")]),
+     s("Cool-Down",[e("Lizard Stretch","45 sec each side"),e("Active Pigeon","45 sec each side"),e("Child Pose Rocks","10 reps")])
+    ])
+   ]
+  },
+  {name:"Strength and Power",weeks:"Weeks 9-12",setsReps:"5 x 6-8",tempo:"Explosive concentric",rest:"2:00 compounds / 1:00 accessories",
+   desc:"Heaviest loads of the program. Explosive intent on the concentric phase of all compounds. Sled work in every conditioning block. Carries progress to overhead for greater demand.",
+   workouts:[
+    wkt("A",[
+     s("Warm-Up",[e("Assault Bike","5 min (or Jump Rope)"),e("Inchworm","2 x 8"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Squat","5 x 6 explosive"),e("Dumbbell Bench Press","5 x 6"),e("Barbell Bent Over Row","5 x 6"),e("Dumbbell Shoulder Press","4 x 8"),e("Dumbbell Bulgarian Split Squat","4 x 8 each side"),e("Barbell Hip Thrust","4 x 8"),e("Dumbbell Farmer Carry March","3 x 30m")]),
+     s("Conditioning",[e("Sled Push","3 rounds x 20m"),e("Broad Jump","3 rounds x 6"),e("Burpee Box Jump","3 rounds x 8")]),
+     s("Cool-Down",[e("Cat Cow","10 reps"),e("Active Pigeon","60 sec each side"),e("Lizard Stretch","60 sec each side")])
+    ]),
+    wkt("B",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min (or Assault Bike)"),e("Standing Hip Circle","2 x 10 each direction"),e("Inchworm","2 x 8")]),
+     s("Main Set",[e("Barbell Deadlift","5 x 6 explosive"),e("Pull Up","4 x 8"),e("Dumbbell Incline Press","4 x 8"),e("Dumbbell Lateral Lunge","4 x 8 each side"),e("Barbell Bent Over Row","5 x 6"),e("Dumbbell Suitcase Walking Lunge","4 x 10 each side")]),
+     s("Conditioning",[e("Sled Drag Forwards","3 rounds x 20m"),e("Burpee Box Jump","3 rounds x 8"),e("Jump Rope","3 rounds x 45 sec")]),
+     s("Cool-Down",[e("Lizard Stretch","60 sec each side"),e("Active Pigeon","60 sec each side"),e("Child Pose Rocks","10 reps")])
+    ]),
+    wkt("C",[
+     s("Warm-Up",[e("Jump Rope","5 min (or Assault Bike / Treadmill)"),e("Inchworm","2 x 8"),e("Deep Squat Reach","2 x 10 each side")]),
+     s("Main Set",[e("Barbell Squat","5 x 6 explosive"),e("Cable Bar Standing Chest Press","4 x 8"),e("Barbell Bent Over Row","5 x 6"),e("Landmine Rotational Punch","4 x 10 each side"),e("Dumbbell Walking Lunge","4 x 10 each side")]),
+     s("Conditioning",[e("Sled Push","3 rounds x 20m"),e("Broad Jump","3 rounds x 6"),e("Burpee Box Jump","3 rounds x 8")]),
+     s("Cool-Down",[e("Child Pose Rocks","10 reps"),e("Active Pigeon","60 sec each side"),e("Lizard Twist with Reach","60 sec each side")])
+    ]),
+    wkt("UpperA",[
+     s("Warm-Up",[e("Assault Bike","5 min (or Jump Rope)"),e("Band External Rotation","2 x 15"),e("Shoulder CARs","2 x 10 each side")]),
+     s("Main Set",[e("Smith Machine Bench Press","5 x 6 heavy"),e("Pull Up","5 x 6"),e("Dumbbell Shoulder Press","4 x 8"),e("Cable Bent Over Rear Delt Fly","3 x 12"),e("Landmine Rotational Punch","4 x 10 each side"),e("Dumbbell Single Arm Overhead Carry","3 x 20m each side")]),
+     s("Cool-Down",[e("Alternating Kneeling Chest Stretch","30 sec each side"),e("Cat Cow","10 reps"),e("Active Pigeon","60 sec each side")])
+    ]),
+    wkt("UpperB",[
+     s("Warm-Up",[e("Jump Rope","5 min (or Assault Bike)"),e("Active Thoracic Extension","2 x 10"),e("Cat Cow","2 x 10")]),
+     s("Main Set",[e("Barbell Overhead Press","5 x 6"),e("Smith Machine Bent Over Row","5 x 6 heavy"),e("Dumbbell Incline Press","4 x 8"),e("Cable Face Pull","3 x 12"),e("Cable Woodchopper","4 x 10 each side"),e("Dual Kettlebell Overhead Carry","3 x 20m")]),
+     s("Cool-Down",[e("Lizard Twist with Reach","60 sec each side"),e("Cat Cow","10 reps"),e("Elevated Pigeon","60 sec each side")])
+    ]),
+    wkt("LowerA",[
+     s("Warm-Up",[e("Treadmill Incline Jog","5 min (or Assault Bike)"),e("Standing Hip Circle","2 x 10 each direction"),e("Ankle Dorsiflexion Pulse","2 x 15 each side")]),
+     s("Main Set",[e("Barbell Squat","5 x 6 explosive"),e("Dumbbell Bulgarian Split Squat","4 x 8 each side"),e("Barbell Hip Thrust","4 x 8"),e("Dumbbell Front Rack Walking Lunge","4 x 12 each side")]),
+     s("Conditioning",[e("Sled Push","3 rounds x 20m"),e("Broad Jump","3 rounds x 6"),e("Dumbbell Farmer Carry March","3 rounds x 25m")]),
+     s("Cool-Down",[e("90/90 External Hip Rotation Stretch","60 sec each side"),e("Active Pigeon","60 sec each side"),e("Cat Cow","10 reps")])
+    ]),
+    wkt("LowerB",[
+     s("Warm-Up",[e("Jump Rope","5 min (or Treadmill Incline Jog)"),e("Inchworm","2 x 8"),e("Standing Hip Circle","2 x 10 each direction")]),
+     s("Main Set",[e("Barbell Deadlift","5 x 6 explosive"),e("Barbell Romanian Deadlift","4 x 8"),e("Dumbbell Lateral Lunge","4 x 8 each side"),e("Dual Kettlebell Overhead Carry","3 x 20m")]),
+     s("Conditioning",[e("Sled Push","3 rounds x 20m"),e("Broad Jump","3 rounds x 6"),e("Burpee Box Jump","3 rounds x 8")]),
+     s("Cool-Down",[e("Lizard Stretch","60 sec each side"),e("Active Pigeon","60 sec each side"),e("Child Pose Rocks","10 reps")])
+    ])
+   ]
+  }
+ ]
+}
+
+]; // end programs
+
+// ─── STATE ──────────────────────────
+var active = 0;
+var collapsed = {};
+var activeWT = {}; // phaseIdx -> workoutIdx
+
+// ─── HTML ESCAPING ──────────────────
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ─── COLOR UTILS ───────────────────
+function alpha(hex,a){
+  var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return "rgba("+r+","+g+","+b+","+a+")";
+}
+
+// ─── SIDEBAR ────────────────────────
+function buildSidebar(){
+  var el=document.getElementById("prog-list");
+  el.innerHTML="";
+  programs.forEach(function(p,i){
+    var btn=document.createElement("button");
+    btn.className="pb"+(i===active?" active":"");
+    btn.style.borderLeftColor=i===active?p.color:"transparent";
+    var row=document.createElement("div");row.className="pb-row";
+    var dot=document.createElement("div");dot.className="pb-dot";dot.style.background=p.color;
+    var nm=document.createElement("div");nm.className="pb-name";nm.textContent=p.name;
+    row.appendChild(dot);row.appendChild(nm);
+    var goal=document.createElement("div");goal.className="pb-goal";goal.textContent=p.goal;
+    btn.appendChild(row);btn.appendChild(goal);
+    btn.addEventListener("click",function(){switchTo(i);});
+    el.appendChild(btn);
+  });
+}
+
+// ─── MAIN CONTENT ───────────────────
+function buildContent(){
+  var p=programs[active];
+  var wrap=document.getElementById("content");
+  wrap.innerHTML="";
+
+  // Header
+  var hdr=document.createElement("div");
+  hdr.style.marginBottom="16px";
+  var title=document.createElement("div");title.className="prog-title";title.style.color=p.color;title.textContent=p.name;
+  var sub=document.createElement("div");sub.className="prog-sub";sub.textContent=p.goal;
+  var desc=document.createElement("div");desc.className="prog-desc";
+  desc.style.borderLeft="3px solid "+alpha(p.color,.25);
+  desc.contentEditable="true";desc.textContent=p.desc;
+  desc.addEventListener("blur",function(){p.desc=this.textContent;});
+  hdr.appendChild(title);hdr.appendChild(sub);hdr.appendChild(desc);
+  wrap.appendChild(hdr);
+
+  // Equipment
+  var eq=document.createElement("div");eq.className="equip-card";
+  var gin=document.createElement("div");
+  var lin=document.createElement("div");lin.className="equip-label";lin.textContent="Equipment Included";
+  var cin=document.createElement("div");cin.className="equip-chips";
+  p.equipIn.forEach(function(x){var c=document.createElement("div");c.className="chip";c.textContent=x;cin.appendChild(c);});
+  gin.appendChild(lin);gin.appendChild(cin);eq.appendChild(gin);
+  if(p.equipOut.length){
+    var gout=document.createElement("div");
+    var lout=document.createElement("div");lout.className="equip-label";lout.textContent="Not Used";
+    var cout=document.createElement("div");cout.className="equip-chips";
+    p.equipOut.forEach(function(x){var c=document.createElement("div");c.className="chip ex";c.textContent=x;cout.appendChild(c);});
+    gout.appendChild(lout);gout.appendChild(cout);eq.appendChild(gout);
+  }
+  wrap.appendChild(eq);
+
+  // Export bar
+  var eb=document.createElement("div");eb.className="export-bar";
+  var ebl=document.createElement("div");ebl.className="export-bar-left";
+  var totalW=p.phases.length*7;
+  ebl.innerHTML="<strong>"+p.name+" — Ready to Build</strong>"+
+    p.phases.length+" phases &nbsp;&bull;&nbsp; 7 workouts per phase &nbsp;&bull;&nbsp; "+totalW+" total workouts &nbsp;&bull;&nbsp; "+
+    "Edit any exercise below, then click Export when ready for Everfit generation.";
+  var ebtn=document.createElement("button");
+  ebtn.className="export-btn";ebtn.style.background=p.color;ebtn.style.color="#fff";
+  ebtn.textContent="Download JSON";
+  ebtn.addEventListener("click",function(){exportJSON(p);});
+  eb.appendChild(ebl);eb.appendChild(ebtn);
+  wrap.appendChild(eb);
+
+  // Phases
+  var phases=document.createElement("div");phases.className="phases";
+  p.phases.forEach(function(phase,pi){phases.appendChild(buildPhase(p,phase,pi));});
+  wrap.appendChild(phases);
+
+  wrap.appendChild(Object.assign(document.createElement("div"),{className:"hint",innerHTML:"Click any exercise name or detail to edit &nbsp;&bull;&nbsp; <code>+ Add</code> adds a row &nbsp;&bull;&nbsp; hover a row and click &times; to remove"}));
+}
+
+function buildPhase(prog,phase,pi){
+  var isOpen=collapsed[pi]!==true;
+  var wtIdx=activeWT[pi]||0;
+
+  var card=document.createElement("div");card.className="phase-card";
+
+  // Phase header
+  var hd=document.createElement("div");hd.className="phase-hd";
+  var left=document.createElement("div");left.className="phase-hd-left";
+  var badge=document.createElement("div");badge.className="phase-badge";
+  badge.style.background=alpha(prog.color,.12);badge.style.color=prog.color;badge.textContent="Phase "+(pi+1);
+  var tb=document.createElement("div");
+  var pname=document.createElement("div");pname.className="phase-name";pname.textContent=phase.name;
+  var pwk=document.createElement("div");pwk.className="phase-weeks";pwk.textContent=phase.weeks;
+  tb.appendChild(pname);tb.appendChild(pwk);
+  left.appendChild(badge);left.appendChild(tb);
+  var right=document.createElement("div");right.style.cssText="display:flex;align-items:center;gap:8px;";
+  var tags=document.createElement("div");tags.className="phase-tags";
+  [phase.setsReps,"Tempo: "+phase.tempo,"Rest: "+phase.rest].forEach(function(t){
+    var tg=document.createElement("div");tg.className="phase-tag";tg.textContent=t;tags.appendChild(tg);
+  });
+  var arrow=document.createElement("div");arrow.className="phase-arrow"+(isOpen?" open":"");arrow.textContent="\u25BE";
+  right.appendChild(tags);right.appendChild(arrow);
+  hd.appendChild(left);hd.appendChild(right);
+  card.appendChild(hd);
+
+  // Phase description
+  var pdesc=document.createElement("div");pdesc.className="phase-desc-bar";
+  pdesc.contentEditable="true";pdesc.textContent=phase.desc;
+  pdesc.addEventListener("blur",function(){phase.desc=this.textContent;});
+  card.appendChild(pdesc);
+
+  // Workout tab strip
+  var tabStrip=document.createElement("div");tabStrip.className="wkt-tabs";
+  var bodies=[];
+  WT.forEach(function(wt,wi){
+    var tab=document.createElement("button");tab.className="wkt-tab"+(wi===wtIdx?" active":"");
+    tab.style.color=wi===wtIdx?prog.color:"";
+    tab.style.borderBottomColor=wi===wtIdx?prog.color:"transparent";
+    tab.textContent=wt.tab;
+    tab.addEventListener("click",function(){
+      activeWT[pi]=wi;
+      tabStrip.querySelectorAll(".wkt-tab").forEach(function(t,ti){
+        t.className="wkt-tab"+(ti===wi?" active":"");
+        t.style.color=ti===wi?prog.color:"";
+        t.style.borderBottomColor=ti===wi?prog.color:"transparent";
+      });
+      bodies.forEach(function(b,bi){b.className="wkt-body"+(bi===wi?" active":"");});
+    });
+    tabStrip.appendChild(tab);
+  });
+
+  // Workout bodies
+  phase.workouts.forEach(function(wkt,wi){
+    var body=document.createElement("div");body.className="wkt-body"+(wi===wtIdx?" active":"");
+    wkt.sections.forEach(function(sec,si){
+      body.appendChild(buildSection(prog,wkt,wi,sec,si));
+    });
+    bodies.push(body);
+  });
+
+  // Collapse logic
+  var collapsibleWrap=document.createElement("div");
+  collapsibleWrap.style.display=isOpen?"block":"none";
+  collapsibleWrap.appendChild(tabStrip);
+  bodies.forEach(function(b){collapsibleWrap.appendChild(b);});
+  card.appendChild(collapsibleWrap);
+
+  hd.addEventListener("click",function(){
+    collapsed[pi]=isOpen;
+    isOpen=!isOpen;
+    collapsibleWrap.style.display=isOpen?"block":"none";
+    arrow.className="phase-arrow"+(isOpen?" open":"");
+  });
+
+  return card;
+}
+
+function buildSection(prog,wkt,wi,sec,si){
+  var block=document.createElement("div");block.className="sec-block";
+  var shd=document.createElement("div");shd.className="sec-hd";
+  var sname=document.createElement("div");sname.className="sec-name";sname.textContent=sec.name;
+  var addBtn=document.createElement("button");addBtn.className="add-btn";addBtn.textContent="+ Add";
+  addBtn.addEventListener("click",function(){
+    sec.exercises.push({name:"",detail:""});
+    var row=buildExRow(prog,sec,sec.exercises.length-1,list);
+    list.appendChild(row);
+    row.querySelector(".ex-name-i").focus();
+  });
+  shd.appendChild(sname);shd.appendChild(addBtn);block.appendChild(shd);
+  var list=document.createElement("div");list.className="ex-list";
+  sec.exercises.forEach(function(ex,ei){list.appendChild(buildExRow(prog,sec,ei,list));});
+  block.appendChild(list);
+  return block;
+}
+
+function buildExRow(prog,sec,ei,listEl){
+  var row=document.createElement("div");row.className="ex-row";
+  var dot=document.createElement("div");dot.className="ex-dot";dot.style.background=alpha(prog.color,.4);
+  var ni=document.createElement("input");ni.className="ex-name-i";ni.type="text";
+  ni.value=sec.exercises[ei].name;ni.placeholder="Exercise name";
+  ni.addEventListener("input",function(){sec.exercises[ei].name=this.value;});
+  var di=document.createElement("input");di.className="ex-det-i";di.type="text";
+  di.value=sec.exercises[ei].detail;di.placeholder="sets x reps";
+  di.addEventListener("input",function(){sec.exercises[ei].detail=this.value;});
+  var del=document.createElement("button");del.className="ex-del";del.textContent="\xD7";
+  del.addEventListener("click",function(){
+    var idx=Array.from(listEl.children).indexOf(row);
+    sec.exercises.splice(idx,1);listEl.removeChild(row);
+  });
+  row.appendChild(dot);row.appendChild(ni);row.appendChild(di);row.appendChild(del);
+  return row;
+}
+
+// ─── EXPORT ─────────────────────────
+function exportJSON(p){
+  var out={
+    program:p.name,
+    goal:p.goal,
+    equipment:{included:p.equipIn,excluded:p.equipOut},
+    phases:p.phases.map(function(ph,pi){
+      return {
+        phase:pi+1,name:ph.name,weeks:ph.weeks,setsReps:ph.setsReps,tempo:ph.tempo,rest:ph.rest,
+        workouts:ph.workouts.map(function(wk,wi){
+          var wt=WT[wi];
+          return {
+            type:wt.label,
+            everfitName:p.name.charAt(0).toUpperCase()+p.name.slice(1).toLowerCase()+" | P"+(pi+1)+" | "+wt.key.replace("Upper","Upper ").replace("Lower","Lower ").trim(),
+            sections:wk.sections
+          };
+        })
+      };
+    })
+  };
+  var blob=new Blob([JSON.stringify(out,null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=p.name+"_ProgramData.json";
+  a.click();
+}
+
+// ─── INIT ───────────────────────────
+function switchTo(i){active=i;collapsed={};activeWT={};buildSidebar();buildContent();document.getElementById("main").scrollTop=0;}
+buildSidebar();
+buildContent();
+</script>
+</body>
+</html>
